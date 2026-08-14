@@ -1,0 +1,37 @@
+// ESP32-S3 Freenove CAM JPEG via klin-lang/esp_camera @v0.1.0.
+//   make emit && make build && make flash
+import "../../esp_camera" cam
+
+@[cexport, codename("klin_app_main")]
+fn app_main_klin() {
+  let mut e = cam.pins_freenove_s3()
+  if e != cam.err_ok() {
+    return
+  }
+  e = cam.set_framesize(cam.framesize_qvga())
+  if e != cam.err_ok() {
+    return
+  }
+  e = cam.set_jpeg_quality(12)
+  if e != cam.err_ok() {
+    return
+  }
+  e = cam.init()
+  if e != cam.err_ok() {
+    return
+  }
+
+  let mut buf: [65536]u8
+  let n = cam.capture(cast(*mut u8, &buf[0]), cam.jpeg_soft_max())
+  if n < 1 {
+    let _s = cam.stop()
+    return
+  }
+  let _w = cam.width()
+  let _h = cam.height()
+  let _s = cam.stop()
+}
+
+fn main() {
+  app_main_klin()
+}

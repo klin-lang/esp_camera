@@ -1,0 +1,139 @@
+/// ESP-IDF esp32-camera — thin Klin surface over `cam_idf.c`.
+/// DVP JPEG (OV2640-class). Not part of `machine_esp`.
+/// Sibling of `esp_wifi` / `esp_eth` / `esp_ble` / `esp_usb`.
+///
+/// `@v0.1.0`: set_pins / framesize / quality → init → capture → stop.
+module esp_camera
+
+@[link("cam_idf.c")]
+@[cinclude("cam_idf.h")]
+@[cimport, cheader, codename("klin_cam_set_pins")]
+fn klin_cam_set_pins(pwdn: i32, reset: i32, xclk: i32, sda: i32, scl: i32, d7: i32, d6: i32, d5: i32, d4: i32, d3: i32, d2: i32, d1: i32, d0: i32, vsync: i32, href: i32, pclk: i32): i32
+
+@[cimport, cheader, codename("klin_cam_set_xclk_hz")]
+fn klin_cam_set_xclk_hz(hz: i32): i32
+
+@[cimport, cheader, codename("klin_cam_set_framesize")]
+fn klin_cam_set_framesize(framesize: i32): i32
+
+@[cimport, cheader, codename("klin_cam_set_jpeg_quality")]
+fn klin_cam_set_jpeg_quality(quality: i32): i32
+
+@[cimport, cheader, codename("klin_cam_set_fb_count")]
+fn klin_cam_set_fb_count(count: i32): i32
+
+@[cimport, cheader, codename("klin_cam_set_fb_in_psram")]
+fn klin_cam_set_fb_in_psram(enable: i32): i32
+
+@[cimport, cheader, codename("klin_cam_init")]
+fn klin_cam_init(): i32
+
+@[cimport, cheader, codename("klin_cam_capture")]
+fn klin_cam_capture(out: *mut u8, max_len: i32): i32
+
+@[cimport, cheader, codename("klin_cam_width")]
+fn klin_cam_width(): i32
+
+@[cimport, cheader, codename("klin_cam_height")]
+fn klin_cam_height(): i32
+
+@[cimport, cheader, codename("klin_cam_last_len")]
+fn klin_cam_last_len(): i32
+
+@[cimport, cheader, codename("klin_cam_stop")]
+fn klin_cam_stop(): i32
+
+@[cimport, cheader, codename("klin_cam_jpeg_soft_max")]
+fn klin_cam_jpeg_soft_max(): i32
+
+/// `ESP_OK` (0).
+pub fn err_ok(): i32 {
+    return 0
+}
+
+/// `FRAMESIZE_QVGA` (320×240) — default.
+pub fn framesize_qvga(): i32 {
+    return 6
+}
+
+/// `FRAMESIZE_VGA` (640×480).
+pub fn framesize_vga(): i32 {
+    return 10
+}
+
+/// `FRAMESIZE_SVGA` (800×600).
+pub fn framesize_svga(): i32 {
+    return 11
+}
+
+/// Soft example cap (bytes); real limit is the caller buffer.
+pub fn jpeg_soft_max(): i32 {
+    return klin_cam_jpeg_soft_max()
+}
+
+/// DVP pin map. Call before `init`. Use `-1` for unused pwdn/reset/SCCB.
+pub fn set_pins(pwdn: i32, reset: i32, xclk: i32, sda: i32, scl: i32, d7: i32, d6: i32, d5: i32, d4: i32, d3: i32, d2: i32, d1: i32, d0: i32, vsync: i32, href: i32, pclk: i32): i32 {
+    return klin_cam_set_pins(pwdn, reset, xclk, sda, scl, d7, d6, d5, d4, d3, d2, d1, d0, vsync, href, pclk)
+}
+
+/// Freenove ESP32-S3-WROOM CAM (common DVP wiring).
+pub fn pins_freenove_s3(): i32 {
+    return set_pins(-1, -1, 15, 4, 5, 16, 17, 18, 12, 10, 8, 9, 11, 6, 7, 13)
+}
+
+/// AI-Thinker ESP32-CAM (classic ESP32; not S3).
+pub fn pins_ai_thinker(): i32 {
+    return set_pins(32, -1, 0, 26, 27, 35, 34, 39, 36, 21, 19, 18, 5, 25, 23, 22)
+}
+
+pub fn set_xclk_hz(hz: i32): i32 {
+    return klin_cam_set_xclk_hz(hz)
+}
+
+pub fn set_framesize(framesize: i32): i32 {
+    return klin_cam_set_framesize(framesize)
+}
+
+/// JPEG quality 0..=63 (lower = higher quality). Default 12.
+pub fn set_jpeg_quality(quality: i32): i32 {
+    return klin_cam_set_jpeg_quality(quality)
+}
+
+pub fn set_fb_count(count: i32): i32 {
+    return klin_cam_set_fb_count(count)
+}
+
+/// `1` = PSRAM (default), `0` = DRAM (small frames only).
+pub fn set_fb_in_psram(enable: bool): i32 {
+    if enable {
+        return klin_cam_set_fb_in_psram(1)
+    }
+    return klin_cam_set_fb_in_psram(0)
+}
+
+/// Detect sensor + allocate IDF frame buffers. Requires `set_pins` first.
+pub fn init(): i32 {
+    return klin_cam_init()
+}
+
+/// Grab one JPEG into `out`. Returns length, or negative `esp_err_t`.
+/// If frame does not fit → `ESP_ERR_NO_MEM`; see `last_len()`.
+pub fn capture(out: *mut u8, max_len: i32): i32 {
+    return klin_cam_capture(out, max_len)
+}
+
+pub fn width(): i32 {
+    return klin_cam_width()
+}
+
+pub fn height(): i32 {
+    return klin_cam_height()
+}
+
+pub fn last_len(): i32 {
+    return klin_cam_last_len()
+}
+
+pub fn stop(): i32 {
+    return klin_cam_stop()
+}
