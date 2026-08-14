@@ -1,0 +1,35 @@
+// emit-c smoke (no ESP-IDF).
+import "../../esp_camera" cam
+
+fn main() {
+  let mut e = cam.pins_freenove_s3()
+  if e != cam.err_ok() {
+    return
+  }
+  e = cam.set_framesize(cam.framesize_qvga())
+  if e != cam.err_ok() {
+    return
+  }
+  e = cam.init()
+  if e != cam.err_ok() {
+    return
+  }
+  if cam.jpeg_soft_max() != 65536 {
+    return
+  }
+  let mut buf: [16]u8
+  let n = cam.capture(cast(*mut u8, &buf[0]), 16)
+  if n != 4 {
+    return
+  }
+  if cam.width() != 320 {
+    return
+  }
+  if cam.height() != 240 {
+    return
+  }
+  let _s = cam.stop()
+  if cam.version() != 1 {
+    return
+  }
+}
